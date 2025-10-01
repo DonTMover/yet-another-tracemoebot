@@ -1,0 +1,17 @@
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+env/
+venv/
+build/
+dist/
+.pytest_cache
+.git
+.gitignore
+node_modules
+*.log
+__MACOSX
+Dockerfile
+docker-compose.yml

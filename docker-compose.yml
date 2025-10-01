@@ -1,0 +1,15 @@
+version: "3.8"
+
+services:
+  tracemoebot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tracemoebot
+    volumes:
+      # mount the app folder so code changes are picked up during development
+      - ./app:/app:rw
+    working_dir: /app
+    # override the Dockerfile CMD to run the bot module that exists in the repository
+    command: ["python", "bot.py"]
+    restart: unless-stopped
