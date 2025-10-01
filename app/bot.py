@@ -1,27 +1,47 @@
-from aiogram import Bot, Dispatcher, types
-from aiogram.filters import Command
+import asyncio
+import logging
+import sys
 from os import getenv
-import httpx
+
+from aiogram import Bot, Dispatcher, html
+from aiogram.client.default import DefaultBotProperties
+from aiogram.enums import ParseMode
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+
+
 from dotenv import load_dotenv
 
-load_dotenv()  # Load environment variables from .env file
-BOT_TOKEN = getenv("BOT_TOKEN") # Bot token from environment variable
+# Bot token can be obtained via https://t.me/BotFather
+load_dotenv()  # take environment variables from .env.
+TOKEN = getenv("BOT_TOKEN")
 
 
-if not BOT_TOKEN:
-    raise ValueError("No BOT_TOKEN provided. Please set the BOT_TOKEN environment variable.")
+dp = Dispatcher()
 
 
-@dp.message(Command("start"))
-async def cmd_start(message: types.Message):
-    await message.answer("Hello! Send me an image, and I'll try to identify the anime it is from using the trace.moe API.")
+@dp.message(CommandStart())
+async def command_start_handler(message: Message) -> None:
+    """
+    This handler receives messages with `/start` command.
+    :param message: Message object from Telegram
+    """
+    await message.answer(f"Hello, {html.bold(message.from_user.full_name)}!")
 
-@dp.message(types.ContentType.PHOTO)
-async def handle_photo(message: types.Message):
-    pass
+
+@dp.message()
+async def handler(message: Message) -> None:
+    await message.answer(message.text)
+
+
+async def main() -> None:
+    # Initialize Bot instance with default bot properties which will be passed to all API calls
+    bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+
+    # And the run events dispatching
+    await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
-    bot = Bot(token=BOT_TOKEN)
-    dp = Dispatcher()
-    dp.start_polling(bot)
+    logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+    asyncio.run(main())
